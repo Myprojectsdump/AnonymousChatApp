@@ -59,7 +59,10 @@ function Lobby({ engine, state }: { engine: MatchmakingEngine; state: AppState }
       linkedTags={state.linkedTags}
       onDismissLinkedTags={appFlow.dismissLinkedTags}
       onProfileChange={appFlow.changeProfile}
+      tonight={state.tonight}
       onSearch={appFlow.search}
+      onSearchTonight={appFlow.searchTonight}
+      onDropTonight={appFlow.dropTonight}
       onCancel={appFlow.cancelSearch}
     />
   )

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { useStore } from '../hooks/useStore.ts'
 import { appFlow } from '../lib/appFlow.ts'
 import type { ChatState } from '../lib/chatSession.ts'
+import { TONIGHT_TAG, interestLabel, promptAt } from '../lib/dailyPrompts.ts'
 import { BubbleAvatar } from './BubbleAvatar.tsx'
 import { ConversationTip } from './ConversationTip.tsx'
 
@@ -85,7 +86,10 @@ export function ChatOpening({
   onOpenShield: () => void
   onIdea: (text: string) => void
 }) {
-  const { partner, sharedInterests, security } = state
+  const { partner, sharedInterests, security, createdAt } = state
+  // From the moment of the match, so that both see the same one, even around midnight.
+  const tonight =
+    createdAt && sharedInterests.includes(TONIGHT_TAG) ? promptAt(Date.parse(createdAt)).question : null
   return (
     <div className="m-auto flex w-full max-w-md flex-col items-center py-4 text-center">
       {fresh && (
@@ -105,7 +109,7 @@ export function ChatOpening({
                 key={tag}
                 className="max-w-full truncate rounded-full bg-cyan/15 px-3.5 py-1 text-sm font-semibold text-cyan"
               >
-                {tag}
+                {interestLabel(tag)}
               </li>
             ))}
           </ul>
@@ -121,7 +125,7 @@ export function ChatOpening({
           </p>
           {state.status === 'active' && security.phase === 'verified' && (
             <div className="mt-4 w-full max-w-sm">
-              <ConversationTip onUse={onIdea} />
+              <ConversationTip key={tonight} first={tonight} onUse={onIdea} />
             </div>
           )}
         </>

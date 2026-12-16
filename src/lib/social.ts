@@ -740,7 +740,7 @@ export class SocialStore extends Store<SocialState> {
       .or(`user_a.eq.${userId},user_b.eq.${userId}`)
       .order('ended_at', { ascending: false })
       // More than are shown, because of blocked people and people met more than once.
-      .limit(MAX_RECENT_CHATS * 5)
+      .limit(MAX_RECENT_CHATS * 3)
     if (error) return // Offline: the saved list stays on screen.
     const partnerOf = (chat: (typeof chats)[number]) => (chat.user_a === userId ? chat.user_b : chat.user_a)
     const people = await this.#loadPeople(chats.map(partnerOf)).catch(() => null)

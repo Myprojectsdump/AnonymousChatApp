@@ -3,15 +3,13 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { ESCAPE_LEVEL, useEscapeLayer } from '../hooks/useEscapeLayer.ts'
 import { DRAWER_EDGE_PX } from './shell.ts'
 
-const MAX_WIDTH_PX = 352
-const WIDTH_SHARE = 0.88
-
+/** It covers the whole screen, like a page of its own. */
 function drawerWidth(): number {
-  return Math.min(window.innerWidth * WIDTH_SHARE, MAX_WIDTH_PX)
+  return document.documentElement.clientWidth
 }
 
 /**
- * The phone drawer. It follows the finger from the left edge of the screen, and can be
+ * The page that slides in from the left. It follows the finger from the left edge of the screen, and can be
  * dragged shut again. The gesture listens only within the edge strip, so it can never
  * compete with Swipe-to-Escape, which in turn ignores that strip.
  */
@@ -103,7 +101,7 @@ export function SocialDrawer({
           settle(shouldOpen)
           if (shouldOpen !== open) onOpenChange(shouldOpen)
         }}
-        className="fixed inset-y-0 left-0 z-40 touch-pan-y border-r border-line bg-surface shadow-2xl shadow-black/60 outline-none"
+        className="fixed inset-y-0 left-0 z-40 touch-pan-y bg-canvas shadow-2xl shadow-black/60 outline-none"
       >
         {children}
       </motion.div>

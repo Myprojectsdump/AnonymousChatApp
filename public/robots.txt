@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /anonymous-chat/
+Allow: /strangers-chat/
+Allow: /chitchat-alternative/
+Allow: /encrypted-chat/
+Disallow: /*?debug=*
+
+Sitemap: https://amaze-chat.pages.dev/sitemap.xml

@@ -1,6 +1,6 @@
 /**
  * Premium is the choice of which gender to meet. Everyone else meets anyone. It is earned by
- * inviting one man and one woman, and the database decides all of it. This store only shows it.
+ * inviting any two new people, and the database decides all of it. This store only shows it.
  */
 import { STORAGE_NAMESPACE } from './brand.ts'
 import { Store } from './store.ts'
@@ -20,9 +20,8 @@ export type PremiumState = {
   until: string | null
   inviteCode: string | null
   rewardDays: number
-  /** Friends whose invite has counted and is not used up yet. */
-  men: number
-  women: number
+  /** Friends whose invite has counted and is not used up yet. The second one turns both into days. */
+  joined: number
   /** Friends who have joined and not had a real chat yet. */
   waiting: number
 }
@@ -51,7 +50,7 @@ class PremiumStore extends Store<PremiumState> {
   #loadedAt = 0
 
   constructor() {
-    super({ loaded: false, until: null, inviteCode: null, rewardDays: 2, men: 0, women: 0, waiting: 0 })
+    super({ loaded: false, until: null, inviteCode: null, rewardDays: 2, joined: 0, waiting: 0 })
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - this.#loadedAt > REFRESH_AFTER_MS) void this.refresh()
     })
@@ -86,8 +85,7 @@ class PremiumStore extends Store<PremiumState> {
       until: typeof until === 'string' ? until : null,
       inviteCode: typeof code === 'string' ? code : null,
       rewardDays: Number(read(data, 'reward_days') ?? 2),
-      men: Number(read(data, 'men') ?? 0),
-      women: Number(read(data, 'women') ?? 0),
+      joined: Number(read(data, 'joined') ?? 0),
       waiting: Number(read(data, 'waiting') ?? 0),
     })
     const now = this.getSnapshot().until

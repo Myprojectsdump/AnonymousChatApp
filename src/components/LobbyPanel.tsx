@@ -2,7 +2,9 @@ import { motion, useMotionValue, useTransform } from 'framer-motion'
 import { ChevronDown, Dices, Download, Link2, Pencil, Search, Settings, X } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useStore } from '../hooks/useStore.ts'
+import { useWaitingPoll } from '../hooks/useWaitingPoll.ts'
 import { APP_NAME } from '../lib/brand.ts'
+import { promptAt } from '../lib/dailyPrompts.ts'
 import { installPrompt } from '../lib/install.ts'
 import type { MatchmakingState } from '../lib/matchmaking.ts'
 import {
@@ -18,6 +20,9 @@ import { NameEditor } from './NameEditor.tsx'
 import { NoticeButton } from './NoticeCenter.tsx'
 import { PreferencesForm } from './PreferencesForm.tsx'
 import { useShell } from './shell.ts'
+import { SiteLinks } from './SiteLinks.tsx'
+import { TonightCard } from './TonightCard.tsx'
+import { WaitingPoll } from './WaitingPoll.tsx'
 
 const FACE_SPRING = { type: 'spring', stiffness: 320, damping: 22 } as const
 
@@ -28,7 +33,11 @@ type LobbyPanelProps = {
   linkedTags: readonly string[]
   onDismissLinkedTags: () => void
   onProfileChange: (patch: ProfilePatch) => void
+  /** The search is for tonight's topic. */
+  tonight: boolean
   onSearch: () => void
+  onSearchTonight: () => void
+  onDropTonight: () => void
   onCancel: () => void
 }
 
@@ -119,7 +128,7 @@ function InstallOffer() {
 }
 
 /** The user's own face. It hops when tapped, and can be pulled aside and let go, just for fun. */
-function LobbyFace({ seed, searching }: { seed: string; searching: boolean }) {
+function LobbyFace({ seed, searching, small }: { seed: string; searching: boolean; small: boolean }) {
   const [hops, setHops] = useState(0)
   const x = useMotionValue(0)
   const tilt = useTransform(x, [-160, 160], [-38, 38])
@@ -127,7 +136,7 @@ function LobbyFace({ seed, searching }: { seed: string; searching: boolean }) {
     <motion.div
       layout
       transition={FACE_SPRING}
-      className={`relative grid place-items-center ${searching ? 'size-64 short:size-48 sm:size-80 sm:short:size-56 low:size-52!' : 'size-32 short:size-22 sm:size-44 sm:short:size-30 low:size-24!'}`}
+      className={`relative grid place-items-center ${small ? 'size-36 short:size-20 sm:size-52 sm:short:size-36 low:size-30!' : searching ? 'size-64 short:size-48 sm:size-80 sm:short:size-56 low:size-52!' : 'size-32 short:size-22 sm:size-44 sm:short:size-30 low:size-24!'}`}
     >
       {searching && (
         <div aria-hidden className="reveal-in absolute inset-0">
@@ -156,7 +165,7 @@ function LobbyFace({ seed, searching }: { seed: string; searching: boolean }) {
             looking={searching}
             cheerful={!searching}
             excited={!searching}
-            className={searching ? 'size-24 short:size-19 sm:size-32 sm:short:size-24' : 'size-26 short:size-18 sm:size-36 sm:short:size-25 low:size-20!'}
+            className={small ? 'size-15 short:size-9 sm:size-21 sm:short:size-15 low:size-13!' : searching ? 'size-24 short:size-19 sm:size-32 sm:short:size-24' : 'size-26 short:size-18 sm:size-36 sm:short:size-25 low:size-20!'}
           />
         </div>
       </motion.div>
@@ -179,15 +188,43 @@ function ElapsedTime({ since }: { since: number }) {
   )
 }
 
+/** What this search is about, and a way out of the topic that keeps the place in the queue. */
+function TonightNote({ since, compact, onDrop }: { since: number; compact: boolean; onDrop: () => void }) {
+  return (
+    <div className="reveal-in mx-auto mt-2 flex max-w-sm items-center rounded-2xl border border-violet/35 bg-violet-deep/50 text-left text-sm leading-snug">
+      <p className="min-w-0 flex-1 py-2 pl-3.5">
+        <span className="font-semibold text-amber">Tonight’s Vibe</span>
+        <span className={`line-clamp-2 text-ink-muted ${compact ? 'short:line-clamp-1 low:line-clamp-1' : ''}`}>
+            {promptAt(since).question}
+          </span>
+      </p>
+      <button type="button" aria-label="Search without tonight’s topic" onClick={onDrop} className="btn-icon size-11!">
+        <X aria-hidden className="size-4" />
+      </button>
+    </div>
+  )
+}
+
 function SearchStatus({
   search,
   interests,
+  tonight,
+  compact,
+  onDropTonight,
 }: {
   search: Extract<MatchmakingState, { phase: 'searching' }>
   interests: string[]
+  tonight: boolean
+  /** There is a poll below, so small screens keep only the headline. */
+  compact: boolean
+  onDropTonight: () => void
 }) {
   const detail = search.offline
     ? 'You seem to be offline. The search continues as soon as you are back.'
+    : tonight
+      ? search.expanded
+        ? 'No one on this topic yet, so we are now looking for anyone.'
+        : 'Looking for someone on the same topic.'
     : search.expanded && interests.length > 0
       ? 'No one with your interests yet, so we are now looking for anyone who fits your filters.'
       : search.expanded
@@ -203,9 +240,15 @@ function SearchStatus({
       <p className="mt-1 text-ink-muted">
         <ElapsedTime since={search.startedAt} />
       </p>
-      <p role="status" className="mx-auto mt-3 max-w-xs text-balance text-ink-muted">
+      <p
+        role="status"
+        className={`mx-auto mt-3 max-w-xs text-balance text-ink-muted ${
+          compact && !search.offline ? 'short:sr-only low:sr-only' : ''
+        }`}
+      >
         {detail}
       </p>
+      {tonight && <TonightNote since={search.startedAt} compact={compact} onDrop={onDropTonight} />}
     </div>
   )
 }
@@ -216,7 +259,10 @@ export function LobbyPanel({
   linkedTags,
   onDismissLinkedTags,
   onProfileChange,
+  tonight,
   onSearch,
+  onSearchTonight,
+  onDropTonight,
   onCancel,
 }: LobbyPanelProps) {
   const { openSettings } = useShell()
@@ -224,6 +270,8 @@ export function LobbyPanel({
   const [editing, setEditing] = useState(false)
   const panelId = useId()
   const searching = search.phase === 'searching'
+  // The search shrinks to make room, so that the buttons below stay on the screen.
+  const polling = useWaitingPoll(searching ? search.startedAt : null) && !editing
 
   // Placed under the character on desktop and pinned to the bottom edge on phones.
   const searchButton = (
@@ -273,14 +321,26 @@ export function LobbyPanel({
         <section
           className={`flex flex-col items-center gap-3 ${
             searching && !editing
-              ? 'low:grid low:grid-cols-[auto_20rem] low:justify-center low:gap-x-12 low:*:first:row-span-2'
+              ? 'low:grid low:justify-center low:gap-x-12 ' +
+                (polling
+                  ? 'low:grid-cols-[16rem_20rem] low:grid-rows-[auto_1fr] low:justify-items-center low:items-start'
+                  : 'low:grid-cols-[auto_20rem] low:*:first:row-span-2')
               : 'low:sticky low:top-2 low:self-start lg:sticky lg:top-4 lg:min-h-[calc(100dvh-9rem)] lg:justify-center lg:self-start'
           }`}
         >
-          <LobbyFace seed={profile.avatarSeed} searching={searching} />
+          <LobbyFace seed={profile.avatarSeed} searching={searching} small={polling} />
 
           {searching ? (
-            <SearchStatus search={search} interests={activeTags} />
+            <div className={`flex w-full flex-col items-center gap-3 ${polling ? 'low:col-start-2 low:row-span-2 low:row-start-1' : ''}`}>
+              <SearchStatus
+                search={search}
+                interests={activeTags}
+                tonight={tonight}
+                compact={polling}
+                onDropTonight={onDropTonight}
+              />
+              {polling && <WaitingPoll />}
+            </div>
           ) : (
             <>
               <h1 className="sr-only">Lobby</h1>
@@ -307,7 +367,9 @@ export function LobbyPanel({
                   className={`size-4 transition-transform ${editing ? 'rotate-180' : ''}`}
                 />
               </button>
-              <ShareLinkButton tags={activeTags} />
+              <div className={`grid ${polling ? 'short:hidden low:hidden' : ''}`}>
+                <ShareLinkButton tags={activeTags} />
+              </div>
               <button type="button" onClick={onCancel} className="btn-quiet">
                 Cancel search
               </button>
@@ -316,18 +378,22 @@ export function LobbyPanel({
         </section>
 
         {(!searching || editing) && (
-          <section
-            id={panelId}
-            aria-label="Filters and interests"
-            className="rise-in rounded-3xl border border-line bg-surface p-4 low:mb-3 sm:p-5"
-          >
-            {searching && (
-              <p className="mb-5 text-sm text-ink-muted">
-                Changes apply right away. You keep your place in the queue.
-              </p>
-            )}
-            <PreferencesForm profile={profile} onChange={onProfileChange} />
-          </section>
+          <div className="grid min-w-0 gap-4 low:mb-3">
+            {!searching && <TonightCard onMatch={onSearchTonight} />}
+            <section
+              id={panelId}
+              aria-label="Filters and interests"
+              className="rise-in rounded-3xl border border-line bg-surface p-4 sm:p-5"
+            >
+              {searching && (
+                <p className="mb-5 text-sm text-ink-muted">
+                  Changes apply right away. You keep your place in the queue.
+                </p>
+              )}
+              <PreferencesForm profile={profile} onChange={onProfileChange} />
+            </section>
+            {!searching && <SiteLinks />}
+          </div>
         )}
       </div>
 

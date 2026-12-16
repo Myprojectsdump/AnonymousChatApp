@@ -1,4 +1,4 @@
-import { Check, LockKeyhole, RotateCcw } from 'lucide-react'
+import { Check, GalleryVerticalEnd, LockKeyhole, RotateCcw } from 'lucide-react'
 import type { IcebreakerAnswers } from '../lib/chatSession.ts'
 import type { IcebreakerGame } from '../lib/crypto.ts'
 import { describeResult, GAME_NAMES, rightAnswer, type GameCard } from '../lib/games.ts'
@@ -14,6 +14,7 @@ type IcebreakerCardProps = {
   onAnswer: (choice: number) => void
   onRetry: (messageId: string) => void
   onPlayAgain: (game: IcebreakerGame) => void
+  onShare: () => void
 }
 
 export function IcebreakerCard({
@@ -25,6 +26,7 @@ export function IcebreakerCard({
   onAnswer,
   onRetry,
   onPlayAgain,
+  onShare,
 }: IcebreakerCardProps) {
   const twoTruths = prompt.game === '2t1l'
   const revealed = answers.mine !== null && answers.partner !== null
@@ -123,6 +125,17 @@ export function IcebreakerCard({
           answers.mine && <LockKeyhole aria-hidden className="size-4 shrink-0" />
         )}
         <span className="min-w-0 flex-1">{status()}</span>
+        {revealed && answers.mine?.delivery === 'sent' && (
+          <button
+            type="button"
+            aria-label="Share Moment"
+            title="Share Moment"
+            onClick={onShare}
+            className="tap grid size-7 shrink-0 place-items-center rounded-full text-cyan"
+          >
+            <GalleryVerticalEnd aria-hidden className="size-4" />
+          </button>
+        )}
         {revealed && canAnswer && (
           <button
             type="button"

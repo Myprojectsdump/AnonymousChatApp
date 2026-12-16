@@ -183,6 +183,13 @@ export type FindOrEnqueueMatchResult = QueuedMatchResult | MatchedResult
 export type ToggleReactionArgs = { p_message_id: string; p_emoji: string }
 export type ToggleReactionResult = Pick<MessageRow, 'reactions' | 'updated_at'>
 
+/** Totals only. `my_choice` is 0, 1, or null before this user's vote. */
+export type DailyPollTotals = {
+  option_a_count: number
+  option_b_count: number
+  my_choice: number | null
+}
+
 export type TrendingInterest = {
   interest: string
   active_count: number
@@ -246,6 +253,8 @@ export type Database = {
       record_link_attempt: { Args: Record<PropertyKey, never>; Returns: unknown }
       avoid_person: { Args: { p_chat_id: string }; Returns: undefined }
       give_chat_karma: { Args: { p_chat_id: string }; Returns: boolean }
+      get_daily_poll: { Args: { p_poll_date: string }; Returns: DailyPollTotals[] }
+      vote_daily_poll: { Args: { p_poll_date: string; p_choice: number }; Returns: DailyPollTotals[] }
       get_trending_interests: {
         Args: Record<PropertyKey, never>
         Returns: TrendingInterest[]

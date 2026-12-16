@@ -36,8 +36,10 @@ import { SwipeToSkip } from './SwipeToSkip.tsx'
 
 const loadShield = () => import('./SecurityShieldModal.tsx')
 const loadDrawer = () => import('./StickerGifDrawer.tsx')
+const loadMoment = () => import('./ShareMomentModal.tsx')
 const SecurityShieldModal = lazy(() => loadShield().then((module) => ({ default: module.SecurityShieldModal })))
 const StickerGifDrawer = lazy(() => loadDrawer().then((module) => ({ default: module.StickerGifDrawer })))
+const ShareMomentModal = lazy(() => loadMoment().then((module) => ({ default: module.ShareMomentModal })))
 
 const NOTICE_MS = 9_000
 
@@ -276,7 +278,7 @@ type Overlay =
   | { kind: 'shield' | 'safety' | 'profile' }
   | { kind: 'drawer'; start: 'stickers' | 'games' }
   | { kind: 'icebreaker'; game: 'wyr' | '2t1l' }
-  | { kind: 'menu'; messageId: string }
+  | { kind: 'menu' | 'moment'; messageId: string }
 
 /** random: the current one. dm and past: opened from the drawer, on top of everything else. */
 export type ChatPlace = 'random' | 'dm' | 'past'
@@ -349,6 +351,8 @@ export function ChatView({ session, place, social, engine, userId, random }: Cha
   const mode: ComposerMode = modeRef && modeMessage ? { kind: modeRef.kind, message: modeMessage } : null
   const menuMessage =
     overlay?.kind === 'menu' && status === 'active' ? findLive(overlay.messageId) : undefined
+  // Also after the chat has ended, because the messages are still on the screen.
+  const momentId = overlay?.kind === 'moment' ? overlay.messageId : null
   const shieldFingerprint =
     overlay?.kind === 'shield' && security.phase === 'verified' ? security.fingerprint : null
   const composing = status === 'active' && !locked
@@ -356,7 +360,7 @@ export function ChatView({ session, place, social, engine, userId, random }: Cha
   const icebreakerOpen = overlay?.kind === 'icebreaker' && composing
   const personOpen = (overlay?.kind === 'safety' || overlay?.kind === 'profile') && state.partner !== null
   const somethingOpen = Boolean(
-    menuMessage || shieldFingerprint || openPanel || icebreakerOpen || personOpen,
+    menuMessage || momentId || shieldFingerprint || openPanel || icebreakerOpen || personOpen,
   )
 
   const performSkip = useCallback(async () => {
@@ -375,7 +379,7 @@ export function ChatView({ session, place, social, engine, userId, random }: Cha
   // Fetched ahead of time, so they also open when the connection is gone later.
   useEffect(() => {
     const timer = setTimeout(() => {
-      void Promise.allSettled([loadDrawer(), loadShield()])
+      void Promise.allSettled([loadDrawer(), loadShield(), loadMoment()])
     }, 1_500)
     return () => clearTimeout(timer)
   }, [])
@@ -415,6 +419,7 @@ export function ChatView({ session, place, social, engine, userId, random }: Cha
       onRetry: (id) => session.retry(id),
       onAnswer: (promptId, choice) => void session.answerIcebreaker(promptId, choice),
       onPlayAgain: play,
+      onShare: (messageId) => setOverlay({ kind: 'moment', messageId }),
     }
   }, [session, play])
 
@@ -547,9 +552,21 @@ export function ChatView({ session, place, social, engine, userId, random }: Cha
         <ActionSheet
           key={menuMessage.id}
           message={menuMessage}
+          answers={state.answers.get(menuMessage.id)}
           handlers={{ ...handlers, onJumpTo: () => undefined }}
           onClose={closeOverlay}
         />
+      )}
+      {momentId && (
+        <LazyBoundary failed={null}>
+          <ShareMomentModal
+            startId={momentId}
+            messages={messages}
+            answers={state.answers}
+            partner={state.partner}
+            onClose={closeOverlay}
+          />
+        </LazyBoundary>
       )}
       {overlay?.kind === 'icebreaker' && composing && (
         <IcebreakerDialog

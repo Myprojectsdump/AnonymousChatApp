@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string
   /** Cloudflare Turnstile site key. Optional; see src/lib/turnstile.ts. */
   readonly VITE_TURNSTILE_SITE_KEY?: string
+  /** Public address of the site, such as https://example.com. See src/lib/brand.ts. */
+  readonly VITE_SITE_URL?: string
 }
 
 interface ImportMeta {

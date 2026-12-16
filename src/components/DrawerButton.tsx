@@ -1,7 +1,7 @@
 import { UsersRound } from 'lucide-react'
 import { useShell } from './shell.ts'
 
-/** Opens the drawer on phones and shows or hides the sidebar on wide screens. */
+/** Opens the page of friends and history on phones, and shows or hides the sidebar on wide screens. */
 export function DrawerButton({ className = '' }: { className?: string }) {
   const { attention, drawerOpen, toggleDrawer } = useShell()
   const label = attention > 0 ? `Friends, ${attention} new` : 'Friends'

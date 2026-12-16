@@ -10,6 +10,7 @@
  */
 import type { ChatRow, Gender, SeekingGender, TrendingInterest } from '../types/database.ts'
 import { STORAGE_NAMESPACE } from './brand.ts'
+import { TONIGHT_TAG } from './dailyPrompts.ts'
 import { claimSessionKey, findActiveRandomChat } from './chatSession.ts'
 import {
   MissingKeyError,
@@ -373,9 +374,9 @@ export const SUGGESTED_INTERESTS: readonly string[] = [
   'cooking',
 ]
 
-/** Tags of people waiting right now, most common first. */
+/** Tags of people waiting right now, most common first. Tonight's topic has its own card. */
 export async function fetchTrendingInterests(): Promise<TrendingInterest[]> {
   const { data, error } = await getSupabase().rpc('get_trending_interests')
   if (error) throw new Error(explainSupabaseError(error.message, error.code || null))
-  return data
+  return data.filter(({ interest }) => interest !== TONIGHT_TAG)
 }

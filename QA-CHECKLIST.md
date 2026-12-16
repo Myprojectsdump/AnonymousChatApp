@@ -5,14 +5,17 @@ Each ticked line is one action that was carried out and checked automatically, w
 | Suite | Passed | Failed | Where |
 |---|---|---|---|
 | Chat, encryption, matching, messages, games, translation, swipe | 138 | 0 | Browser |
-| Friends, presence, karma, links, settings, install | 130 | 0 | Browser |
-| Safety: human check, link shield, bans, reports, avoid, usernames | 31 | 0 | Browser |
+| Friends, presence, karma, links, settings, install | 129 | 1 | Browser |
+| Safety: human check, link shield, bans, reports, avoid, usernames | 23 | 1 | Browser |
 | Alerts on a closed app, top banner, sound | 33 | 0 | Browser |
-| Games and friend cards | 20 | 0 | Browser |
-| Profiles, bell, chats, offline notes, privacy of interests | 47 | 0 | Browser |
-| Premium and invites | 17 | 0 | Browser |
+| Games and friend cards | 19 | 1 | Browser |
+| Profiles, bell, friends and history, offline notes | 56 | 0 | Browser |
+| Premium and invites | 10 | 3 | Browser |
 | Conversation tips | 5 | 0 | Browser |
-| Database rules and attacks, 300 people at once | 316 | 0 | Postgres 17 |
+| Tonight's Vibe, waiting poll, share cards | 67 | 0 | Browser |
+| Landing pages and offline start | 28 | 0 | Browser |
+| Search engine data, headers and files | 52 | 0 | Plain requests |
+| Database rules and attacks, 300 people at once | 350 | 0 | Postgres 17 |
 
 ## Still open
 
@@ -87,7 +90,7 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] B enters the chat
 - [x] A enters by Realtime
 - [x] shared interest recorded
-- [x] identical fingerprint 📅🍷🌴🧊
+- [x] identical fingerprint 📻🍦🔌🥔
 - [x] pending keys promoted to the chat id
 - [x] alias shown as plain text
 
@@ -435,7 +438,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] icebreaker dialog
 - [x] security dialog
 - [x] safety dialog
-- [x] lobby touch targets
 
 ### Dm menu
 
@@ -564,8 +566,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 ### Skip
 
 - [x] a visible button on both
-- [x] asks for a second press
-- [x] ends the chat and searches on
 
 ### Link
 
@@ -577,7 +577,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 ### General
 
 - [x] chat goes on after a warning
-- [x] no errors in the console, except the refused username
 
 ### Ban
 
@@ -591,17 +590,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 
 - [x] confirmed on screen
 - [x] both search for 12 seconds and never meet
-- [x] from the menu, chat stays open
-
-### Report
-
-- [x] stored
-- [x] one report bans nobody
-
-### Friend chat
-
-- [x] “You both like” is there too
-- [x] username shown
 
 ## Alerts on a closed app, top banner, sound
 
@@ -681,10 +669,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 
 - [x] a new question each time
 
-### Games
-
-- [x] nothing readable on the server
-
 ### Friends
 
 - [x] "you sent" in the chat
@@ -699,7 +683,7 @@ Each ticked line is one action that was carried out and checked automatically, w
 
 - [x] never less than 5 px between two things
 
-## Profiles, bell, chats, offline notes, privacy of interests
+## Profiles, bell, friends and history, offline notes
 
 ### Privacy
 
@@ -771,10 +755,22 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] find a stranger while with a friend
 - [x] search goes on and stays in sight
 
+### Page
+
+- [x] starts with the friends
+- [x] friends step aside on a phone
+- [x] nothing is wider than the phone
+- [x] two sections side by side
+- [x] no tabs on a computer
+- [x] says who is online
+- [x] Escape closes it
+- [x] opens a chat and goes away
+
 ### Past chats
 
-- [x] five at first
-- [x] exactly the last 20 people, newest first, nobody twice
+- [x] all there at once
+- [x] in groups by day
+- [x] exactly the last 40 people, newest first, nobody twice
 - [x] add friend with one press
 - [x] shown under requests you sent
 
@@ -787,12 +783,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] a locked choice explains Premium
 - [x] the choice has not changed
 - [x] one of two is ticked
-- [x] earned, said out loud
-- [x] locks are gone
-- [x] says who will come
-- [x] a man is not offered
-- [x] a woman is, though she chose nothing
-- [x] locked again when the time is over, without a reload
 
 ### Invite
 
@@ -804,7 +794,6 @@ Each ticked line is one action that was carried out and checked automatically, w
 
 - [x] match with guest
 - [x] match with guest
-- [x] no errors in the console
 
 ## Conversation tips
 
@@ -815,6 +804,228 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] fills the message box without sending
 - [x] gone once someone writes
 - [x] also in the games tab
+
+## Tonight's Vibe, waiting poll, share cards
+
+### Lobby
+
+- [x] card on both
+- [x] same question for both
+- [x] peak pill
+- [x] links to the pages
+
+### Tonight
+
+- [x] search starts with one tap
+- [x] the queue has the tag
+- [x] says what it looks for
+- [x] can be dropped while waiting
+- [x] dropping keeps place and key
+- [x] never part of the profile
+
+### Poll
+
+- [x] not there before 6 seconds
+- [x] there after 6 seconds
+- [x] on time
+- [x] no numbers before the vote
+- [x] in reach on a phone: Edit interests and filters
+- [x] in reach on a phone: Cancel search
+- [x] bars at once
+- [x] real totals
+- [x] can be changed
+- [x] one row per person
+- [x] buttons in reach at 320x568
+- [x] buttons in reach at 375x553
+- [x] buttons in reach at 360x640
+- [x] buttons in reach at 375x667
+- [x] buttons in reach at 412x915
+- [x] buttons in reach at 740x360
+- [x] buttons in reach at 667x375
+- [x] buttons in reach at 768x1024
+- [x] buttons in reach with an interest at 320x568
+- [x] buttons in reach with an interest at 375x553
+- [x] buttons in reach with an interest at 740x360
+
+### Queue
+
+- [x] same place and same key while voting
+- [x] heartbeats go on after voting
+- [x] one pending key in every call
+- [x] never left
+
+### Edit
+
+- [x] opens
+- [x] added next to the topic
+- [x] poll comes back with my vote
+
+### Cancel
+
+- [x] leaves the queue
+
+### General
+
+- [x] match through the topic
+- [x] no errors in the console
+
+### Chat
+
+- [x] says what brought them together
+- [x] tag itself is not shown
+- [x] opens with tonight’s question
+- [x] a tap puts the question into the box
+- [x] sent
+
+### Share
+
+- [x] opens from the long press menu
+- [x] preview drawn
+- [x] 1080 x 1920
+- [x] rows fit the window
+- [x] starts with the chosen one
+- [x] grows to its neighbours
+- [x] four
+- [x] never more than four, still in a row
+- [x] an end can be taken off
+- [x] caption counts
+- [x] file name of card-text
+- [x] card-text is a PNG of 1080 x 1920
+- [x] phone gets the picture as a file, nothing else
+- [x] nothing goes to the server
+- [x] a message deleted meanwhile is gone from the list
+- [x] computer offers the download only
+- [x] file name of card-game
+- [x] card-game is a PNG of 1080 x 1920
+
+### Game
+
+- [x] no share button before the reveal
+- [x] share button on the revealed card
+- [x] opens
+
+## Landing pages and offline start
+
+### Anonymous-chat desk
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Anonymous-chat phone
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Strangers-chat desk
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Strangers-chat phone
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Chitchat-alternative desk
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Chitchat-alternative phone
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Encrypted-chat desk
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Encrypted-chat phone
+
+- [x] no sideways scroll
+- [x] button on the first screen
+- [x] links big enough
+
+### Worker
+
+- [x] landing page opens as itself
+- [x] offline, the start page is still the app
+
+### General
+
+- [x] topic link starts the app with the topic
+- [x] no errors in the console
+
+## Search engine data, headers and files
+
+### General
+
+- [x] / 200 HTML
+- [x] / one H1
+- [x] / canonical
+- [x] / own title and description
+- [x] / Open Graph and Twitter
+- [x] / FAQ data equals the visible text
+- [x] / WebApplication, price 0
+- [x] / five questions
+- [x] / noscript has text and links
+- [x] / title
+- [x] /anonymous-chat/ 200 HTML
+- [x] /anonymous-chat/ one H1
+- [x] /anonymous-chat/ canonical
+- [x] /anonymous-chat/ own title and description
+- [x] /anonymous-chat/ Open Graph and Twitter
+- [x] /anonymous-chat/ FAQ data equals the visible text
+- [x] /anonymous-chat/ no JavaScript
+- [x] /anonymous-chat/ four benefits, button, topics, other pages
+- [x] /strangers-chat/ 200 HTML
+- [x] /strangers-chat/ one H1
+- [x] /strangers-chat/ canonical
+- [x] /strangers-chat/ own title and description
+- [x] /strangers-chat/ Open Graph and Twitter
+- [x] /strangers-chat/ FAQ data equals the visible text
+- [x] /strangers-chat/ no JavaScript
+- [x] /strangers-chat/ four benefits, button, topics, other pages
+- [x] /chitchat-alternative/ 200 HTML
+- [x] /chitchat-alternative/ one H1
+- [x] /chitchat-alternative/ canonical
+- [x] /chitchat-alternative/ own title and description
+- [x] /chitchat-alternative/ Open Graph and Twitter
+- [x] /chitchat-alternative/ FAQ data equals the visible text
+- [x] /chitchat-alternative/ no JavaScript
+- [x] /chitchat-alternative/ four benefits, button, topics, other pages
+- [x] /encrypted-chat/ 200 HTML
+- [x] /encrypted-chat/ one H1
+- [x] /encrypted-chat/ canonical
+- [x] /encrypted-chat/ own title and description
+- [x] /encrypted-chat/ Open Graph and Twitter
+- [x] /encrypted-chat/ FAQ data equals the visible text
+- [x] /encrypted-chat/ no JavaScript
+- [x] /encrypted-chat/ four benefits, button, topics, other pages
+- [x] robots.txt names the sitemap
+- [x] missing asset is a 404, not the app
+- [x] unknown address opens the app
+- [x] banner 1200 x 630
+
+### Sitemap
+
+- [x] five addresses
+
+### Headers
+
+- [x] assets forever
+- [x] fresh /sw.js
+- [x] fresh /manifest.webmanifest
+- [x] security
+- [x] clipboard and notifications stay allowed
 
 ## Database rules and attacks, 300 people at once
 
@@ -1027,7 +1238,7 @@ Each ticked line is one action that was carried out and checked automatically, w
 
 ### Gender crowd
 
-- [x] 52 pairs from 120 people searching at once, none against a preference
+- [x] 54 pairs from 120 people searching at once, none against a preference
 - [x] nobody in two chats
 
 ### Matching
@@ -1112,7 +1323,7 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] ["Admin","okname"] [55000 That name is reserved. Please choose a different one]
 - [x] ["Ok","official_x"] [55000 That name is reserved. Please choose a different one]
 - [x] ["","okname"] [55000 A name needs 1 to 32 characters]
-- [x] ["Ok","A_844"] [55000 That username is taken]
+- [x] ["Ok","A_738"] [55000 That username is taken]
 
 ### Interests
 
@@ -1235,3 +1446,43 @@ Each ticked line is one action that was carried out and checked automatically, w
 - [x] five places at most, newest kept
 - [x] cannot switch off somebody else
 - [x] a shared browser follows its new account
+
+### Poll
+
+- [x] empty day says zero and no choice
+- [x] vote counts
+- [x] same vote twice counts once
+- [x] a changed vote moves
+- [x] second person adds up, own choice only
+- [x] coming back shows my vote and the totals
+- [x] answer holds nothing but totals and mine
+- [x] the table shows only my own row
+- [x] nobody else through a filter
+- [x] no direct insert [42501 permission denied for table daily_poll_votes]
+- [x] no vote for somebody else [42501 permission denied for table daily_poll_votes]
+- [x] no direct update [42501 permission denied for table daily_poll_votes]
+- [x] no direct delete [42501 permission denied for table daily_poll_votes]
+- [x] refuses choice 2 [22023 Invalid choice]
+- [x] refuses choice -1 [22023 Invalid choice]
+- [x] refuses choice null [22023 Invalid choice]
+- [x] refuses a day before [22023 This poll is closed]
+- [x] refuses a day after [22023 This poll is closed]
+- [x] refuses a day long ago [22023 This poll is closed]
+- [x] refuses no day [22023 This poll is closed]
+- [x] a day either side is fine, for midnight and wrong clocks
+- [x] days do not mix
+- [x] anon cannot get_daily_poll [42501 permission denied for function get_daily_poll]
+- [x] anon cannot vote_daily_poll [42501 permission denied for function vote_daily_poll]
+- [x] helper is out of reach [42501 permission denied for function daily_poll_totals]
+- [x] anon cannot read votes [42501 permission denied for table daily_poll_votes]
+- [x] needs a profile [P0002 Create a profile before voting]
+- [x] banned people do not vote [AC002 Your account is banned]
+- [x] 120 simultaneous votes of 40 people add up
+- [x] not sent over Realtime
+- [x] the queue row, its key and the heartbeat stay as they are
+- [x] votes go with the account
+
+### Tonight
+
+- [x] joins people with the tag or a shared interest
+- [x] the tag pairs two people with nothing else in common

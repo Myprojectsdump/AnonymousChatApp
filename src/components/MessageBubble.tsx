@@ -160,6 +160,7 @@ export const MessageBubble = memo(function MessageBubble({
             onAnswer={(choice) => handlers.onAnswer(id, choice)}
             onRetry={handlers.onRetry}
             onPlayAgain={handlers.onPlayAgain}
+            onShare={() => handlers.onShare(id)}
           />
         )
       case 'icebreaker_answer':
@@ -241,7 +242,7 @@ export const MessageBubble = memo(function MessageBubble({
             )}
           </div>
         </div>
-        {hovered && actionable && <HoverBar message={message} handlers={handlers} />}
+        {hovered && actionable && <HoverBar message={message} answers={answers} handlers={handlers} />}
       </div>
 
       {reactions.length > 0 && (

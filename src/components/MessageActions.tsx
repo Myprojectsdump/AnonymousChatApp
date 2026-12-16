@@ -1,8 +1,8 @@
-import { Copy, Pencil, Reply, Trash2 } from 'lucide-react'
+import { Copy, GalleryVerticalEnd, Pencil, Reply, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { REACTION_EMOJIS, type ChatMessage, type ReactionEmoji } from '../lib/chatSession.ts'
+import { REACTION_EMOJIS, type ChatMessage, type IcebreakerAnswers, type ReactionEmoji } from '../lib/chatSession.ts'
 import type { IcebreakerGame } from '../lib/crypto.ts'
-import { describeContent } from '../lib/messageText.ts'
+import { canShareMoment, describeContent } from '../lib/messageText.ts'
 import { Modal } from './Modal.tsx'
 
 /** Stable callbacks, so that memoised bubbles do not re-render. */
@@ -16,10 +16,13 @@ export type MessageHandlers = {
   onRetry: (messageId: string) => void
   onAnswer: (promptId: string, choice: number) => void
   onPlayAgain: (game: IcebreakerGame) => void
+  onShare: (messageId: string) => void
 }
 
 type ActionsProps = {
   message: ChatMessage
+  /** Only for a game card. */
+  answers: IcebreakerAnswers | undefined
   handlers: MessageHandlers
 }
 
@@ -28,7 +31,7 @@ function hasReacted(message: ChatMessage, emoji: ReactionEmoji): boolean {
 }
 
 /** Floating bar shown beside a message while the mouse is over it. */
-export function HoverBar({ message, handlers }: ActionsProps) {
+export function HoverBar({ message, answers, handlers }: ActionsProps) {
   const [confirming, setConfirming] = useState(false)
   const editable = message.mine && message.content.type === 'text'
 
@@ -80,6 +83,17 @@ export function HoverBar({ message, handlers }: ActionsProps) {
           >
             <Reply aria-hidden className="size-4" />
           </button>
+          {canShareMoment(message, answers) && (
+            <button
+              type="button"
+              aria-label="Share Moment"
+              title="Share Moment"
+              onClick={() => handlers.onShare(message.id)}
+              className="hover-action"
+            >
+              <GalleryVerticalEnd aria-hidden className="size-4" />
+            </button>
+          )}
           {editable && (
             <button
               type="button"
@@ -109,7 +123,7 @@ export function HoverBar({ message, handlers }: ActionsProps) {
 }
 
 /** The same actions for touch screens, the keyboard and screen readers. */
-export function ActionSheet({ message, handlers, onClose }: ActionsProps & { onClose: () => void }) {
+export function ActionSheet({ message, answers, handlers, onClose }: ActionsProps & { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const { content, mine } = message
   const text = content.type === 'text' ? content.text : null
@@ -171,6 +185,12 @@ export function ActionSheet({ message, handlers, onClose }: ActionsProps & { onC
                 <Reply aria-hidden className="size-5" />
                 Reply
               </button>
+              {canShareMoment(message, answers) && (
+                <button type="button" onClick={() => run(() => handlers.onShare(message.id))} className="sheet-action">
+                  <GalleryVerticalEnd aria-hidden className="size-5" />
+                  Share Moment
+                </button>
+              )}
               {text !== null && (
                 <button
                   type="button"

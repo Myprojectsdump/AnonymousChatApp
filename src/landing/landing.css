@@ -1,0 +1,357 @@
+/*
+ * The plain pages for people who come from a search engine. They load this one small file and
+ * the font of the app, and no script at all.
+ */
+@import "@fontsource-variable/gabarito";
+
+:root {
+  color-scheme: dark;
+  --canvas: #0b0f17;
+  --surface: #131926;
+  --raised: #1b2335;
+  --line: #2a3450;
+  --ink: #f2f3fb;
+  --muted: #b3bbd2;
+  --cyan: #4cd7f0;
+  --mine: #453a8c;
+  --display: "Gabarito Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(60rem 34rem at 12% -8rem, rgb(99 82 246 / 0.28), transparent) no-repeat,
+    radial-gradient(46rem 30rem at 100% 8rem, rgb(34 190 222 / 0.12), transparent) no-repeat, var(--canvas);
+  color: var(--ink);
+  font: 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: min(70rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--cyan);
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  border-radius: 0.5rem;
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-weight: 650;
+}
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.brand {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font: 600 1.2rem var(--display);
+  text-decoration: none;
+}
+.top > a:last-child {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+/* The start: what it is, one button, and the thing itself next to it. */
+.start {
+  display: grid;
+  align-items: center;
+  gap: 2rem 4rem;
+  padding-block: 1rem 2rem;
+}
+.start .lead {
+  max-width: 34rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 1.1875rem;
+}
+.cta {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5rem;
+  border-radius: 1.125rem;
+  background: linear-gradient(180deg, #8050f6, #6a35e6);
+  box-shadow: 0 10px 30px -12px rgb(128 80 246 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  padding-inline: 1.75rem;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.cta:hover {
+  filter: brightness(1.1);
+}
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.topics a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 99rem;
+  padding-inline: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.topics a:hover {
+  border-color: var(--cyan);
+}
+
+/* A small piece of the app, drawn with HTML. */
+.demo {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: rgb(19 25 38 / 0.85);
+  padding: 1.25rem;
+  font-size: 0.9688rem;
+  line-height: 1.4;
+}
+.demo p {
+  max-width: 85%;
+  border-radius: 0.3rem 1.125rem 1.125rem;
+  background: var(--raised);
+  padding: 0.55rem 0.9rem;
+}
+.demo .me {
+  justify-self: end;
+  border-radius: 1.125rem 0.3rem 1.125rem 1.125rem;
+  background: var(--mine);
+}
+.demo .them {
+  justify-self: start;
+}
+.demo .who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+  font: 600 1.15rem var(--display);
+}
+.demo .who small {
+  display: block;
+  color: var(--muted);
+  font: 400 0.875rem/1.3 system-ui, sans-serif;
+}
+.demo .note {
+  max-width: none;
+  justify-self: center;
+  background: none;
+  padding: 0.2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.demo .code {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font: 0.8125rem/1.5 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+}
+.demo .emoji {
+  max-width: none;
+  justify-self: center;
+  background: none;
+  font-size: 2.25rem;
+  letter-spacing: 0.35em;
+  line-height: 1.2;
+  text-indent: 0.35em;
+}
+
+/* Four reasons, in the shape of speech bubbles. */
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.benefits li {
+  border: 1px solid var(--line);
+  border-radius: 1.4rem 1.4rem 1.4rem 0.3rem;
+  background: var(--surface);
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+.benefits p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9688rem;
+  line-height: 1.5;
+}
+
+main > section {
+  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+}
+.read > p,
+.read > ol {
+  max-width: 44rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+.read > ol {
+  padding-left: 1.4rem;
+}
+.read li + li {
+  margin-top: 0.6rem;
+}
+.read strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.table {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: var(--surface);
+}
+table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: 0.9688rem;
+  line-height: 1.45;
+}
+th,
+td {
+  padding: 0.85rem 1.25rem;
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  font: 600 1.0625rem var(--display);
+}
+thead th:nth-child(2) {
+  color: var(--cyan);
+}
+tbody tr {
+  border-top: 1px solid var(--line);
+}
+tbody th {
+  width: 24%;
+  font-weight: 600;
+}
+td {
+  width: 38%;
+}
+td:last-child {
+  color: var(--muted);
+}
+
+.faq {
+  display: grid;
+  gap: 1.75rem 3.5rem;
+  margin-top: 1.5rem;
+}
+.faq p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.end {
+  text-align: center;
+}
+.end p {
+  max-width: 36rem;
+  margin: 0.75rem auto 0;
+  color: var(--muted);
+}
+
+footer {
+  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+  border-top: 1px solid var(--line);
+  padding-block: 1.25rem 2rem;
+  color: var(--muted);
+  font-size: 0.9063rem;
+}
+footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+footer a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--muted);
+}
+footer a:hover,
+footer a[aria-current] {
+  color: var(--ink);
+}
+
+@media (min-width: 56rem) {
+  .start {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .faq {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 30rem) {
+  .cta {
+    width: 100%;
+  }
+}

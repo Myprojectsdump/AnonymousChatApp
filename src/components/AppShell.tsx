@@ -11,6 +11,7 @@ import { LazyBoundary } from './LazyBoundary.tsx'
 import { ShellContext, type Shell } from './shell.ts'
 import { SocialDrawer } from './SocialDrawer.tsx'
 import { NoticeCenter } from './NoticeCenter.tsx'
+import { PeoplePage } from './PeoplePage.tsx'
 import { PersonSheet } from './PersonSheet.tsx'
 import { PremiumSheet } from './PremiumSheet.tsx'
 import type { PersonRef } from './ProfileCard.tsx'
@@ -28,7 +29,7 @@ function SettingsFailed({ onClose }: { onClose: () => void }) {
   return null
 }
 
-/** The frame around the lobby and the chats: a drawer on phones, a sidebar on wide screens. */
+/** The frame around the lobby and the chats: a sidebar on wide screens, and the page of friends and history. */
 export function AppShell({
   social,
   engine,
@@ -47,7 +48,7 @@ export function AppShell({
   const socialState = useStore(social)
   const attention = countAttention(socialState)
   const [shown, setShown] = useState<{ person: PersonRef; chatId: string } | null>(null)
-  const [drawer, setDrawer] = useState(false)
+  const [page, setPage] = useState(false)
   const [settings, setSettings] = useState(false)
   const [premiumOpen, setPremiumOpen] = useState(false)
   const [bellAt, setBellAt] = useState<DOMRect | null>(null)
@@ -55,7 +56,7 @@ export function AppShell({
   const newNotices = listNotices(noticeState, socialState.links).filter(
     (notice) => !noticeState.seen.includes(notice.key),
   ).length
-  const open = wide ? sidebar : drawer
+  const open = wide ? sidebar : page
 
   const shell = useMemo<Shell>(
     () => ({
@@ -63,7 +64,7 @@ export function AppShell({
       drawerOpen: open,
       toggleDrawer: () => {
         if (wide) preferences.set({ sidebar: !sidebar })
-        else setDrawer((value) => !value)
+        else setPage((value) => !value)
       },
       openSettings: () => setSettings(true),
       openPremium: () => setPremiumOpen(true),
@@ -74,42 +75,47 @@ export function AppShell({
   )
   const closeSettings = useMemo(() => () => setSettings(false), [])
 
-  const panel = (
-    <SocialPanel
-      social={social}
-      engine={engine}
-      profile={state.profile}
-      random={state.random}
-      opened={state.opened}
-      onClose={shell.toggleDrawer}
-      onNavigate={() => setDrawer(false)}
-      onShowPerson={(person, chatId) => setShown({ person, chatId })}
-      onOpenSettings={() => {
-        setDrawer(false)
-        setSettings(true)
-      }}
-    />
-  )
+  const showPerson = (person: PersonRef, chatId: string) => setShown({ person, chatId })
+  const openSettings = () => {
+    setPage(false)
+    setSettings(true)
+  }
 
   return (
     <ShellContext value={shell}>
-      <div style={{ '--sidebar': wide && open ? '19rem' : '0px' } as CSSProperties}>
-        {wide ? (
-          open && (
-            <aside
-              aria-label="Friends, requests and history"
-              className="slide-in fixed inset-y-0 left-0 z-10 w-(--sidebar) border-r border-line bg-surface"
-            >
-              {panel}
-            </aside>
-          )
-        ) : (
-          <SocialDrawer open={drawer} onOpenChange={setDrawer}>
-            {panel}
-          </SocialDrawer>
+      <div style={{ '--sidebar': wide && sidebar ? '19rem' : '0px' } as CSSProperties}>
+        {wide && sidebar && (
+          <aside
+            aria-label="Chats"
+            inert={page}
+            className="slide-in fixed inset-y-0 left-0 z-10 w-(--sidebar) border-r border-line bg-surface"
+          >
+            <SocialPanel
+              social={social}
+              engine={engine}
+              profile={state.profile}
+              random={state.random}
+              opened={state.opened}
+              onClose={shell.toggleDrawer}
+              onOpenPeople={() => setPage(true)}
+              onShowPerson={showPerson}
+              onOpenSettings={openSettings}
+            />
+          </aside>
         )}
-        {/* Horizontal movement is left to the drawer and to Swipe-to-Escape. */}
-        <div inert={!wide && drawer} className="touch-pan-y touch-pinch-zoom pl-(--sidebar)">
+        <SocialDrawer open={page} onOpenChange={setPage}>
+          <PeoplePage
+            social={social}
+            engine={engine}
+            random={state.random}
+            opened={state.opened}
+            onClose={() => setPage(false)}
+            onShowPerson={showPerson}
+            onOpenSettings={openSettings}
+          />
+        </SocialDrawer>
+        {/* Horizontal movement is left to that page and to Swipe-to-Escape. */}
+        <div inert={page} className="touch-pan-y touch-pinch-zoom pl-(--sidebar)">
           {children}
         </div>
       </div>
@@ -149,7 +155,7 @@ export function AppShell({
           social={social}
           onMessage={(chatId) => {
             setShown(null)
-            setDrawer(false)
+            setPage(false)
             appFlow.openFriend(chatId)
           }}
           onGone={() => appFlow.leaveChatsWith(shown.person.id)}

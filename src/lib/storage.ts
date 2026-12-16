@@ -49,7 +49,7 @@ export const MAX_ALIAS_LENGTH = 32
 export const MAX_INTERESTS = 10
 export const MAX_INTEREST_LENGTH = 32
 /** People, not chats: someone met twice is listed once. */
-export const MAX_RECENT_CHATS = 20
+export const MAX_RECENT_CHATS = 40
 
 export type DeviceProfile = {
   alias: string

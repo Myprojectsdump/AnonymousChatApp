@@ -63,6 +63,17 @@ async function openPage(request) {
   }
 }
 
+/** The pages about the app are not kept, and must never replace the app itself. */
+async function openOther(request) {
+  try {
+    return await fetch(request)
+  } catch (error) {
+    const page = await (await caches.open(CACHE)).match(PAGE)
+    if (page) return page
+    throw error
+  }
+}
+
 async function openAsset(request) {
   const cache = await caches.open(CACHE)
   const known = await cache.match(request)
@@ -89,7 +100,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
-  if (request.mode === 'navigate') event.respondWith(openPage(request))
+  if (request.mode === 'navigate') event.respondWith(url.pathname === PAGE ? openPage(request) : openOther(request))
   else if (isAsset(url)) event.respondWith(openAsset(request))
   else if (STATIC_FILES.includes(url.pathname)) event.respondWith(openStaticFile(request))
 })

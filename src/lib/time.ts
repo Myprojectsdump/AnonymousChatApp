@@ -34,3 +34,18 @@ const untilFormat = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: '
 export function formatUntil(iso: string): string {
   return untilFormat.format(new Date(iso))
 }
+
+const monthName = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
+
+/** The heading that something from this moment belongs under. */
+export function formatPeriod(iso: string): string {
+  const date = new Date(iso)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  // Rounded, because a day is 23 or 25 hours long when the clocks change.
+  const daysAgo = Math.ceil((today.getTime() - date.getTime()) / DAY - 1 / 24)
+  if (daysAgo <= 0) return 'Today'
+  if (daysAgo === 1) return 'Yesterday'
+  if (daysAgo < 7) return 'Earlier this week'
+  return monthName.format(date)
+}

@@ -89,7 +89,7 @@ export const TERMS: LegalDocument = {
 
 export const PRIVACY: LegalDocument = {
   title: 'Privacy Policy',
-  updated: '15 December 2026',
+  updated: '16 December 2026',
   sections: [
     {
       heading: 'In short',
@@ -109,9 +109,10 @@ export const PRIVACY: LegalDocument = {
       heading: 'What our server stores',
       paragraphs: [
         'About you: a random ID, your display name, your username and generated face, your gender, who you are looking for, your region, your interests and who may see them, your public keys, your karma score, and when you were last active.',
-        'About chats: who chatted with whom and when, which interests you shared, who ended it, encrypted messages, when each was sent or edited, and emoji reactions. Reactions are not encrypted.',
+        'About chats: who chatted with whom and when, which interests you shared or whether you met through tonight’s topic, who ended it, encrypted messages, when each was sent or edited, and emoji reactions. Reactions are not encrypted.',
         'For protection: when you passed the human check, when you changed your name, how often the app refused to send a link (never which link), people you do not want to be matched with, and bans.',
-        'About Premium: your invite link, who joined through it, whether their invite has counted and as a man or a woman, and until when you have Premium. If you join through someone’s link, they see that one more friend has joined, but not who you are.',
+        'About the daily poll: which answer you picked on which day. Other people only see how many voted for each answer, never who.',
+        'About Premium: your invite link, who joined through it, whether their invite has counted, and until when you have Premium. If you join through someone’s link, they see that one more friend has joined, but not who you are.',
         'About safety: friend requests, friendships and their streaks, blocks, karma votes, and reports with the reason and any note you write. Notes in reports can be read by us.',
         'People you have shared a chat with can open your profile. It shows your name and face, your gender if you gave one, your karma score and the day you joined. Nobody else can see it, and nobody can search for you.',
         'You decide in Settings who can see your interests: everyone you chat with, only your friends, or no one. Only friends is the setting at the start. It works both ways, so you see the interests of people who can also see yours. When you are matched, the interests you have in common are named to both of you, unless one of you chose no one.',
@@ -122,6 +123,12 @@ export const PRIVACY: LegalDocument = {
       heading: 'What stays on your device',
       paragraphs: [
         'Your keys, a readable copy of your messages, your settings, the list of recent chats, and how far you have read. Anyone who can unlock this device can read them. “Reset my device data” in Settings deletes all of it.',
+      ],
+    },
+    {
+      heading: 'Sharing a moment',
+      paragraphs: [
+        'Share Moment draws a picture of up to four messages on your device. Nothing is uploaded to us. Names, usernames, times and safety codes are left out, and the two people are called You and Stranger. What was said can still be private, so think of the other person before you post it.',
       ],
     },
     {

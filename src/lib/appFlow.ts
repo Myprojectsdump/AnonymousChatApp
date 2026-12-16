@@ -11,6 +11,7 @@ import { ChatSession, findActiveRandomChat, skipCurrentChat } from './chatSessio
 import { MatchmakingEngine, type SearchPreferences } from './matchmaking.ts'
 import { alerts, onAlertTapped, takeAlertLink, type AlertTarget } from './alerts.ts'
 import { banners } from './banners.ts'
+import { TONIGHT_TAG } from './dailyPrompts.ts'
 import { describeContent } from './messageText.ts'
 import { playCue } from './preferences.ts'
 import { premium, takeInviteLink } from './premium.ts'
@@ -55,6 +56,11 @@ export type AppState = {
   opened: OpenedChat | null
   /** Tags that came with a vibe link, until the banner is closed. */
   linkedTags: readonly string[]
+  /**
+   * Searching for tonight's topic. It belongs to this search and the ones that follow it, and
+   * not to the profile, so it never takes the place of an interest or shows up the next day.
+   */
+  tonight: boolean
   /** The human check is on screen. The search starts once it is passed. */
   humanCheck: boolean
 }
@@ -64,13 +70,14 @@ function describeStartupError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function toSearchPreferences(profile: DeviceProfile): SearchPreferences {
+function toSearchPreferences({ profile, tonight }: AppState): SearchPreferences {
+  const interests = getActiveInterests(profile)
   return {
     gender: profile.gender,
     // The choice is kept for the next time there is Premium. The database checks this too.
     seeking: premium.active ? profile.seekingGender : 'any',
     region: profile.region,
-    interests: getActiveInterests(profile),
+    interests: tonight ? [TONIGHT_TAG, ...interests] : interests,
   }
 }
 
@@ -110,6 +117,7 @@ class AppFlow extends Store<AppState> {
       random: null,
       opened: null,
       linkedTags,
+      tonight: false,
       humanCheck: false,
     })
     this.#tapped = alert
@@ -176,7 +184,7 @@ class AppFlow extends Store<AppState> {
       premium.subscribe(() => {
         if (premium.active === hadPremium) return
         hadPremium = premium.active
-        engine.updateQueuePreferences(toSearchPreferences(this.getSnapshot().profile))
+        engine.updateQueuePreferences(toSearchPreferences(this.getSnapshot()))
       })
       this.#patch({
         // The server decides names, so its version is the one to show.
@@ -207,7 +215,7 @@ class AppFlow extends Store<AppState> {
     const profile = saveProfile(patch)
     this.#patch({ profile })
     // Does nothing unless a search is running.
-    this.#engine?.updateQueuePreferences(toSearchPreferences(profile))
+    this.#engine?.updateQueuePreferences(toSearchPreferences(this.getSnapshot()))
     clearTimeout(this.#pushTimer)
     // A choice about privacy does not wait.
     if (patch.interestsVisibleTo) this.#pushProfile()
@@ -231,17 +239,34 @@ class AppFlow extends Store<AppState> {
   readonly dismissLinkedTags = (): void => this.#patch({ linkedTags: [] })
 
   readonly search = (): void => {
+    this.#patch({ tonight: false })
+    this.#search()
+  }
+
+  /** Everybody who comes this way shares one tag, so they find each other first. */
+  readonly searchTonight = (): void => {
+    this.#patch({ tonight: true })
+    this.#search()
+  }
+
+  /** The search goes on without the topic, at the same place in the queue. */
+  readonly dropTonight = (): void => {
+    this.#patch({ tonight: false })
+    this.#engine?.updateQueuePreferences(toSearchPreferences(this.getSnapshot()))
+  }
+
+  #search(): void {
     if (!standing.getSnapshot().human) {
       this.#patch({ humanCheck: true })
       return
     }
     this.#pushProfile()
-    this.#engine?.start(toSearchPreferences(this.getSnapshot().profile))
+    this.#engine?.start(toSearchPreferences(this.getSnapshot()))
   }
 
   readonly passHumanCheck = (): void => {
     this.#patch({ humanCheck: false })
-    this.search()
+    this.#search()
   }
 
   readonly closeHumanCheck = (): void => this.#patch({ humanCheck: false })
@@ -329,7 +354,7 @@ class AppFlow extends Store<AppState> {
 
   readonly findNext = (): void => {
     this.backToLobby()
-    this.search()
+    this.#search()
   }
 
   // --- friend DMs and past chats ------------------------------------------------------
